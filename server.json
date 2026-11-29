@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.atomno-mcp/mcp-device-maintenance-license-check",
+  "title": "mcp-device-maintenance-license-check",
+  "description": "Compare Russian medical device maintenance licenses, addresses and exact work texts.",
+  "repository": {
+    "url": "https://github.com/atomno-mcp/mcp-device-maintenance-license-check",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "atomno-mcp-device-maintenance-license-check",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MCP_DEVICE_MAINTENANCE_LICENSE_CHECK_API_KEY",
+          "description": "Atomno API key with access to this service.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

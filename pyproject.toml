@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.26.0,<2.0.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "atomno-mcp-device-maintenance-license-check"
+version = "0.1.0"
+description = "Compare Russian medical device maintenance licenses, addresses and exact work texts."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "atomno-mcp", email = "hello@atomno-mcp.ru" }]
+keywords = ["mcp","model-context-protocol","medical-devices","licenses","roszdravnadzor","russia"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Healthcare Industry",
+  "Natural Language :: Russian",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business",
+  "Typing :: Typed",
+]
+dependencies = [
+  "fastmcp>=3.4.11,<4.0.0",
+  "httpx>=0.27.0,<1.0.0",
+  "pydantic>=2.11.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0,<10.0.0",
+  "pytest-asyncio>=1.0.0,<2.0.0",
+  "pytest-cov>=5.0.0,<8.0.0",
+  "respx>=0.22.0,<1.0.0",
+  "ruff>=0.9.0,<1.0.0",
+]
+release = [
+  "build>=1.2.0,<2.0.0",
+  "twine>=6.0.0,<7.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/atomno-mcp/mcp-device-maintenance-license-check"
+Repository = "https://github.com/atomno-mcp/mcp-device-maintenance-license-check"
+Issues = "https://github.com/atomno-mcp/mcp-device-maintenance-license-check/issues"
+Changelog = "https://github.com/atomno-mcp/mcp-device-maintenance-license-check/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/atomno-mcp/mcp-device-maintenance-license-check#readme"
+
+[project.scripts]
+atomno-mcp-device-maintenance-license-check = "mcp_device_maintenance_license_check.server:main"
+
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
+
+[tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
+packages = ["src/mcp_device_maintenance_license_check"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+ignore = ["E501"]

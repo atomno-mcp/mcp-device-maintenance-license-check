@@ -1,0 +1,8 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": [
+    "atomnos"
+  ],
+  "name": "mcp-device-maintenance-license-check",
+  "description": "Compare Russian medical device maintenance licenses, addresses and exact work texts."
+}
