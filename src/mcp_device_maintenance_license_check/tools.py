@@ -1,7 +1,10 @@
 """Инструменты MCP для сервиса ATOMNO."""
 
+from typing import Annotated
+
 from fastmcp import Context
 from fastmcp.tools import ToolResult
+from pydantic import Field
 
 from .client import QUERY_PATH, DeliveryClient
 from .config import ENV_PREFIX, MAX_REQUEST_BYTES
@@ -19,7 +22,12 @@ from .schemas import (
 
 
 async def describe_contract() -> ContractDescription:
-    """Показать версии, источник и ограничения. Запрос к API и списание не выполняются."""
+    """Показать доступную пару выпусков, источник и пределы проверки лицензий.
+
+    Используйте эту справку перед compare_device_maintenance_licenses, чтобы
+    подготовить список подрядчиков и условий работ. Справка работает без
+    параметров, API-ключа, запроса к API и расхода квоты.
+    """
     return ContractDescription(
         path=QUERY_PATH,
         request_schema_version=REQUEST_SCHEMA_VERSION,
@@ -43,9 +51,27 @@ async def describe_contract() -> ContractDescription:
 
 
 async def compare_device_maintenance_licenses(
-    request: QueryRequest, ctx: Context, idempotency_key: IdempotencyKey | None = None
+    request: Annotated[
+        QueryRequest, Field(description="Два выпуска, подрядчики и их условия работ для сверки.")
+    ],
+    ctx: Context,
+    idempotency_key: Annotated[
+        IdempotencyKey | None,
+        Field(description="UUIDv4 исходной операции для повтора. По умолчанию создаётся новый."),
+    ] = None,
 ) -> ToolResult:
-    """Сверить лицензии, адреса деятельности и точные тексты работ подрядчиков в двух выпусках реестра. Успешный новый запрос учитывается по ключу."""
+    """Сверить лицензии на техническое обслуживание медизделий для 1–50 подрядчиков.
+
+    Передайте ИНН, при наличии номер лицензии, и точные последовательности текстов
+    работ. describe_contract показывает фиксированные выпуски реестра Росздравнадзора.
+    Ответ содержит найденные лицензии, изменения, адреса деятельности, сравнение
+    работ и причины ручной проверки. Действительность лицензии, применимость работ
+    к оборудованию и юридический допуск проверяют отдельно.
+
+    Требуется API-ключ. Новая успешная операция расходует квоту API. Для получения
+    сохранённого результата без нового списания повторите тот же запрос с прежним
+    idempotency_key, API-ключом и API-хостом.
+    """
     client: DeliveryClient = ctx.lifespan_context["client"]
     result = await client.query(request, idempotency_key)
     return ToolResult(structured_content=result.model_dump(mode="json", exclude_unset=True))

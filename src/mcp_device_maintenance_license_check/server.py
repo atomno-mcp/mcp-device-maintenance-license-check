@@ -48,11 +48,24 @@ mcp = FastMCP(
         "Бизнес-запрос отправляется в API ATOMNO и учитывается по ключу пользователя."
     ),
 )
-mcp.tool(describe_contract, annotations={"readOnlyHint": True, "openWorldHint": False})
+mcp.tool(
+    describe_contract,
+    annotations={
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+)
 mcp.tool(
     compare_device_maintenance_licenses,
     output_schema=AccountedResult.model_json_schema(),
-    annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+    annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": True,
+    },
 )
 
 

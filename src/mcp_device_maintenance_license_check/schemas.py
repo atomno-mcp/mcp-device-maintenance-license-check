@@ -84,10 +84,23 @@ def check_text(value: str) -> None:
 class Requirement(WireModel):
     """Точная последовательность текстов работ и необязательные адресные условия."""
 
-    requirement_id: RowId
-    work_sequence: Annotated[list[WorkText], Field(min_length=1, max_length=MAX_WORK_ITEMS)]
-    activity_address: AddressText | SkipJsonSchema[None] = None
-    code_fias: AddressText | SkipJsonSchema[None] = None
+    requirement_id: Annotated[RowId, Field(description="Уникальный ID условия у подрядчика.")]
+    work_sequence: Annotated[
+        list[WorkText],
+        Field(
+            min_length=1,
+            max_length=MAX_WORK_ITEMS,
+            description="Точные тексты работ в требуемом порядке, от 1 до 8 строк.",
+        ),
+    ]
+    activity_address: Annotated[
+        AddressText | SkipJsonSchema[None],
+        Field(description="Точный адрес деятельности из реестра, если его нужно сверить."),
+    ] = None
+    code_fias: Annotated[
+        AddressText | SkipJsonSchema[None],
+        Field(description="Код ФИАС адреса деятельности, если его нужно сверить."),
+    ] = None
 
     @field_validator("requirement_id", "activity_address", "code_fias")
     @classmethod
@@ -108,10 +121,16 @@ class Requirement(WireModel):
 class Contractor(WireModel):
     """Подрядчик и условия работ для сверки с реестром."""
 
-    internal_id: RowId
+    internal_id: Annotated[RowId, Field(description="Уникальный ID подрядчика в вашем списке.")]
     inn: Inn
-    requirements: Annotated[list[Requirement], Field(min_length=1, max_length=MAX_REQUIREMENTS)]
-    license_number: LicenseNumber | SkipJsonSchema[None] = None
+    requirements: Annotated[
+        list[Requirement],
+        Field(min_length=1, max_length=MAX_REQUIREMENTS, description="От 1 до 12 условий работ."),
+    ]
+    license_number: Annotated[
+        LicenseNumber | SkipJsonSchema[None],
+        Field(description="Точный номер для выбора лицензии подрядчика. Поле можно опустить."),
+    ] = None
 
     @field_validator("internal_id", "license_number")
     @classmethod
@@ -132,10 +151,24 @@ class Contractor(WireModel):
 class QueryRequest(WireModel):
     """Тело запроса услуги сверки лицензий."""
 
-    schema_version: Literal["maintenance-license-request/v1"]
-    before_version: SnapshotVersion
-    after_version: SnapshotVersion
-    contractors: Annotated[list[Contractor], Field(min_length=1, max_length=MAX_CONTRACTORS)]
+    schema_version: Annotated[
+        Literal["maintenance-license-request/v1"], Field(description="Версия формата запроса.")
+    ]
+    before_version: Annotated[
+        SnapshotVersion, Field(description="Ранний выпуск Росздравнадзора от 18 октября 2026 года.")
+    ]
+    after_version: Annotated[
+        SnapshotVersion,
+        Field(description="Поздний выпуск Росздравнадзора от 25 октября 2026 года."),
+    ]
+    contractors: Annotated[
+        list[Contractor],
+        Field(
+            min_length=1,
+            max_length=MAX_CONTRACTORS,
+            description="От 1 до 50 подрядчиков, у каждого свой internal_id.",
+        ),
+    ]
 
     @model_validator(mode="after")
     def check_versions(self) -> "QueryRequest":
