@@ -24,7 +24,12 @@ def configure_env(monkeypatch):
     monkeypatch.delenv(f"{ENV_PREFIX}_BASE_URL", raising=False)
 
 
-async def test_discovery_and_exact_replay(body, response):
+@pytest.mark.parametrize("new_versions", [False, True], ids=["original", "explicit-new"])
+async def test_discovery_and_exact_replay(body, response, new_versions):
+    if new_versions:
+        body = {**body, "before_version": "20261122", "after_version": "20261129"}
+        for field in ("before_version", "after_version"):
+            response["sources"][field]["version"] = body[field]
     operation = str(uuid4())
     with respx.mock as api:
         api.post(URL).side_effect = [
@@ -47,6 +52,7 @@ async def test_discovery_and_exact_replay(body, response):
             assert info["path"] == QUERY_PATH
             assert info["before_version"] == BEFORE_VERSION
             assert info["after_version"] == AFTER_VERSION
+            assert "list_sector_source_versions" in " ".join(info["limits"])
             assert info["max_request_bytes"] == 65_536
             assert len(api.calls) == 0
             reversed_body = dict(reversed(list(body.items())))

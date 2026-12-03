@@ -1,8 +1,9 @@
 """Типы запроса, ответа API и справки MCP."""
 
+from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
 IdempotencyKey = Annotated[
@@ -65,7 +66,16 @@ MAX_CONTRACTORS = 50
 MAX_REQUIREMENTS = 12
 MAX_WORK_ITEMS = 8
 
-SnapshotVersion = Literal["20261018", "20261025"]
+
+def _check_snapshot_date(value: str) -> str:
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        raise ValueError("Укажите существующую календарную дату выпуска в формате YYYYMMDD.") from None
+    return value
+
+
+SnapshotVersion = Annotated[str, Field(pattern=r"^[0-9]{8}$"), AfterValidator(_check_snapshot_date)]
 RowId = Annotated[str, Field(min_length=1, max_length=128)]
 AddressText = Annotated[str, Field(min_length=1, max_length=2048)]
 LicenseNumber = Annotated[str, Field(min_length=1, max_length=256)]
@@ -155,11 +165,11 @@ class QueryRequest(WireModel):
         Literal["maintenance-license-request/v1"], Field(description="Версия формата запроса.")
     ]
     before_version: Annotated[
-        SnapshotVersion, Field(description="Ранний выпуск Росздравнадзора от 18 октября 2026 года.")
+        SnapshotVersion, Field(description="ID раннего выпуска Росздравнадзора в формате YYYYMMDD.")
     ]
     after_version: Annotated[
         SnapshotVersion,
-        Field(description="Поздний выпуск Росздравнадзора от 25 октября 2026 года."),
+        Field(description="ID позднего выпуска Росздравнадзора в формате YYYYMMDD."),
     ]
     contractors: Annotated[
         list[Contractor],
