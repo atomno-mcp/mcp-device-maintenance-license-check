@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "atomno-mcp-device-maintenance-license-check"
-version = "0.1.1"
+version = "0.1.2"
 description = "Compare Russian medical device maintenance licenses, addresses and exact work texts."
 readme = "README.md"
 requires-python = ">=3.11"

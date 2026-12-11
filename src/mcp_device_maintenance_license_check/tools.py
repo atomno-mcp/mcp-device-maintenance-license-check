@@ -1,6 +1,6 @@
 """Инструменты MCP для сервиса ATOMNO."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastmcp import Context
 from fastmcp.tools import ToolResult
@@ -61,6 +61,10 @@ async def compare_device_maintenance_licenses(
         IdempotencyKey | None,
         Field(description="UUIDv4 исходной операции для повтора. По умолчанию создаётся новый."),
     ] = None,
+    billing_source: Annotated[
+        Literal["package"] | None,
+        Field(description="Укажите package, если пользователь явно выбрал предоплаченный пакет."),
+    ] = None,
 ) -> ToolResult:
     """Сверить лицензии на техническое обслуживание медизделий для 1–50 подрядчиков.
 
@@ -76,5 +80,5 @@ async def compare_device_maintenance_licenses(
     idempotency_key, API-ключом и API-хостом.
     """
     client: DeliveryClient = ctx.lifespan_context["client"]
-    result = await client.query(request, idempotency_key)
+    result = await client.query(request, idempotency_key, billing_source=billing_source)
     return ToolResult(structured_content=result.model_dump(mode="json", exclude_unset=True))
